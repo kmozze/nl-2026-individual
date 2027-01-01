@@ -13,22 +13,27 @@ func countErrors(_ phrase: String, _ answer: String) -> Int {
     return errors
 }
 
-let phrase = "Я учу Swift"
-print("Набери фразу: \(phrase)")
+let phrasePath = CommandLine.arguments[1]
+let text = try String(contentsOfFile: phrasePath, encoding: .utf8)
+let phrase = text.trimmingCharacters(in: .newlines)
+print("Фраза: \(phrase)")
+print("Нажми Enter, чтобы начать набор.")
+_ = readLine()
+
 let start = Date()
 let answer = readLine()!
 let seconds = Date().timeIntervalSince(start)
 
-let speed = Double(answer.count) * 60 / seconds
+let speed = Double(answer.count) * 60 / max(seconds, 0.001)
 let errors = countErrors(phrase, answer)
 let result = "Скорость: \(Int(speed)) зн/мин, ошибок: \(errors)"
 print(result)
 
-let path = CommandLine.arguments[1]
-if !FileManager.default.fileExists(atPath: path) {
-    FileManager.default.createFile(atPath: path, contents: nil)
+let resultsPath = "results.txt"
+if !FileManager.default.fileExists(atPath: resultsPath) {
+    FileManager.default.createFile(atPath: resultsPath, contents: nil)
 }
-let file = FileHandle(forWritingAtPath: path)!
+let file = FileHandle(forWritingAtPath: resultsPath)!
 try file.seekToEnd()
 try file.write(contentsOf: Data((result + "\n").utf8))
 try file.close()
